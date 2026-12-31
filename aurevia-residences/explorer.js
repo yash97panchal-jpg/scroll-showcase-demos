@@ -1818,10 +1818,124 @@ try {
   }
   render();
 } catch (e) {
-  console.error('3D Explorer init error:', e);
+  console.warn('WebGL unavailable, switching to architectural 2D fallback:', e);
   renderer = null;
   const errEl = document.querySelector('#model-error');
-  if (errEl) errEl.classList.remove('hidden');
+  if (errEl) errEl.classList.add('hidden');
+  startFallback2D();
+}
+
+function startFallback2D() {
+  const fresh = canvas.cloneNode(false);
+  fresh.removeAttribute('data-engine');
+  canvas.replaceWith(fresh);
+  canvas = fresh;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    const errEl = document.querySelector('#model-error');
+    if (errEl) errEl.classList.remove('hidden');
+    return;
+  }
+  let tilt = 0.25, dragging = false, lastX = 0, moved2d = false;
+  const draw = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#4f7396');
+    grad.addColorStop(0.55, '#b8b7b0');
+    grad.addColorStop(0.85, '#e8c496');
+    grad.addColorStop(1, '#313a32');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5, baseY = h * 0.84;
+    if (mode === 'building' || mode === 'terrace') {
+      const bw = Math.min(w * 0.42, 270), fh = Math.min((h * 0.62) / (TOTAL_FLOORS + 1.5), 32);
+      const skew = Math.sin(tilt) * 28;
+      // Ground podium
+      ctx.fillStyle = '#25392f';
+      ctx.fillRect(cx - bw * 0.68, baseY - 14, bw * 1.36, 18);
+      for (let f = 1; f <= TOTAL_FLOORS; f++) {
+        const y = baseY - 16 - f * fh;
+        const offset = (f % 3 === 0 ? 12 : f % 2 === 0 ? -8 : 4) + skew * (f / TOTAL_FLOORS) * 0.35;
+        const active = f === floor || f === hoveredFloor;
+        ctx.fillStyle = active ? '#dfb985' : '#f2ede2';
+        ctx.strokeStyle = active ? '#15382e' : '#8b958a';
+        ctx.lineWidth = active ? 2 : 1;
+        ctx.beginPath();
+        ctx.rect(cx - bw * 0.5 + offset, y, bw, fh - 3);
+        ctx.fill();
+        ctx.stroke();
+        // Glass ribbon
+        ctx.fillStyle = active ? '#1d4638' : '#3d6370';
+        ctx.fillRect(cx - bw * 0.45 + offset, y + 4, bw * 0.9, Math.max(4, fh - 11));
+        ctx.fillStyle = active ? '#15382e' : '#2a3d34';
+        ctx.font = '600 11px "Instrument Sans", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('F' + f, cx - bw * 0.5 + offset - 8, y + fh * 0.62);
+      }
+      // Rooftop terrace
+      const ty = baseY - 16 - (TOTAL_FLOORS + 0.8) * fh;
+      ctx.fillStyle = mode === 'terrace' ? '#dfb985' : '#2f5a47';
+      ctx.fillRect(cx - bw * 0.52 + skew * 0.35, ty, bw * 1.04, fh * 0.72);
+      ctx.fillStyle = '#5fb3c7';
+      ctx.fillRect(cx - bw * 0.3 + skew * 0.35, ty + 4, bw * 0.5, Math.max(5, fh * 0.35));
+    } else {
+      // Floorplan / Interior architectural schematic
+      const pw = Math.min(w * 0.66, 440), ph = Math.min(h * 0.58, 320);
+      const x0 = cx - pw * 0.5, y0 = h * 0.5 - ph * 0.5;
+      ctx.fillStyle = '#f8f6f0';
+      ctx.strokeStyle = '#15382e';
+      ctx.lineWidth = 2;
+      ctx.fillRect(x0, y0, pw, ph);
+      ctx.strokeRect(x0, y0, pw, ph);
+      // Unit A & Unit B rooms
+      ctx.strokeStyle = '#9aa69b';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x0 + 14, y0 + 14, pw * 0.46, ph - 28);
+      ctx.strokeRect(x0 + pw * 0.52, y0 + 14, pw * 0.44, ph - 28);
+      ctx.fillStyle = unit === 'A' ? 'rgba(223,185,133,0.35)' : 'rgba(49,93,73,0.12)';
+      ctx.fillRect(x0 + 14, y0 + 14, pw * 0.46, ph - 28);
+      ctx.fillStyle = unit === 'B' ? 'rgba(223,185,133,0.35)' : 'rgba(49,93,73,0.12)';
+      ctx.fillRect(x0 + pw * 0.52, y0 + 14, pw * 0.44, ph - 28);
+      ctx.fillStyle = '#15382e';
+      ctx.font = '600 14px "Instrument Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Unit A · 2 BHK', x0 + 14 + pw * 0.23, y0 + ph * 0.5);
+      ctx.fillText('Unit B · 3 BHK', x0 + pw * 0.52 + pw * 0.22, y0 + ph * 0.5);
+    }
+    ctx.restore();
+  };
+  new ResizeObserver(draw).observe(canvas);
+  canvas.addEventListener('pointerdown', e => { dragging = true; moved2d = false; lastX = e.clientX; });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    if (Math.abs(dx) > 2) moved2d = true;
+    tilt += dx * 0.012;
+    lastX = e.clientX;
+    draw();
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('click', e => {
+    if (moved2d || (mode !== 'building' && mode !== 'terrace')) return;
+    const rect = canvas.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const h = rect.height, baseY = h * 0.84, fh = Math.min((h * 0.62) / (TOTAL_FLOORS + 1.5), 32);
+    const clickedFloor = Math.floor((baseY - 16 - y) / fh) + 1;
+    if (clickedFloor >= 1 && clickedFloor <= TOTAL_FLOORS) {
+      floor = clickedFloor; unit = ''; change('floor'); draw();
+    }
+  });
+  const origDrawPanel = drawPanel;
+  drawPanel = function () { origDrawPanel(); draw(); };
+  draw();
 }
 
 // Time-of-day live slider
