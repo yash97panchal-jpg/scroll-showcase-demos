@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Juniper &amp; Ember — Specialty Café &amp; Wood-Fired Kitchen, Ahmedabad</title>
+  <meta name="description" content="Juniper &amp; Ember is a vegetarian specialty café and wood-fired kitchen in Ahmedabad featuring small-batch coffee, sourdough pizzas, Jain and Swaminarayan selections, and courtyard garden dining.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0D110E">
+  <link rel="canonical" href="https://juniper-ember.vercel.app/">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Juniper &amp; Ember — Café &amp; Wood-Fired Kitchen">
+  <meta property="og:description" content="Slow-fermented sourdough, specialty espresso, and courtyard garden dining in Ahmedabad.">
+  <meta property="og:image" content="/assets/hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Juniper &amp; Ember — Café &amp; Kitchen">
+  <meta name="twitter:description" content="Reserve your exact seat, explore Jain &amp; Swaminarayan menus, and build your own coffee or pizza.">
+  <meta name="twitter:image" content="/assets/hero.jpg">
+
+  <!-- Unified Professional Typography (Instrument Sans with lining tabular numerals) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="preload" href="./assets/hero.jpg" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./style.css">
+
+  <!-- Structured Data: Restaurant + FAQPage (AEO / GEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CafeOrCoffeeShop",
+        "name": "Juniper & Ember",
+        "description": "A vegetarian neighbourhood café and wood-fired sourdough kitchen in Ahmedabad featuring small-batch coffee, sourdough pizzas, Jain and Swaminarayan selections, and courtyard garden dining.",
+        "servesCuisine": ["Vegetarian", "Italian", "Specialty Coffee", "Jain", "Swaminarayan"],
+        "priceRange": "₹₹",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Ahmedabad",
+          "addressRegion": "Gujarat",
+          "addressCountry": "IN"
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+            "opens": "09:00",
+            "closes": "23:00"
+          }
+        ],
+        "hasMenu": "https://juniper-ember.vercel.app/menu",
+        "acceptsReservations": "True"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I book a specific table at Juniper & Ember?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Use our interactive floor plan right on the homepage or on the Reserve page to pick a window seat (2–4 guests), garden table (4 guests), bar stool (2 guests), or group adda table (6–8 guests)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are Jain and Swaminarayan options available?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Multiple signature items including the Jain Garden Pizza, Ember Iced Latte, Juniper Flat White, Greenhouse Bowl, and Citrus Cold Brew are tagged Jain and Swaminarayan friendly."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a href="/" class="brand" aria-label="Juniper and Ember home">
+      <svg class="brand-mark" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M16 23V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M16 18c-3.5 0-5.5-2.2-5.5-5.2 3 0 5.5 2 5.5 5.2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+        <path d="M16 14.5c3.2 0 5-2 5-4.7-2.8 0-5 1.8-5 4.7Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+        <circle cx="16" cy="23.5" r="1.4" fill="currentColor"/>
+      </svg>
+      <span class="brand-word">Juniper <em>&amp;</em> Ember</span>
+    </a>
+
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/menu">Menu</a>
+      <a href="/experiences">Experiences</a>
+      <a href="/reserve">Reserve</a>
+      <a href="/story">Story</a>
+      <a href="/visit">Visit</a>
+    </nav>
+
+    <div class="head-actions">
+      <button id="theme" class="icon-btn" type="button" aria-label="Switch to day theme" title="Toggle day / night">
+        <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+      </button>
+      <a class="bag-link" href="/checkout" aria-label="View bag">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="bag-label">Bag</span>
+        <b id="bag-count">0</b>
+      </a>
+      <a href="/reserve" class="btn btn-primary btn-sm desktop-only">Book a table</a>
+      <button id="nav-toggle" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navigation">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-top">
+        <div>
+          <a class="brand brand-light" href="/">
+            <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M16 23V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M16 18c-3.5 0-5.5-2.2-5.5-5.2 3 0 5.5 2 5.5 5.2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M16 14.5c3.2 0 5-2 5-4.7-2.8 0-5 1.8-5 4.7Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <circle cx="16" cy="23.5" r="1.4" fill="currentColor"/>
+            </svg>
+            <span class="brand-word">Juniper <em>&amp;</em> Ember</span>
+          </a>
+          <p class="foot-tagline">Slow down. Stay a little longer.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/reserve">Book a table</a>
+          <a class="btn btn-ghost-light" href="/rewards">Join the coffee club</a>
+        </div>
+      </div>
+
+      <div class="foot-grid">
+        <div>
+          <h3>Explore</h3>
+          <a href="/menu">Full menu</a>
+          <a href="/reserve">Interactive table booking</a>
+          <a href="/experiences#builder">Build your own coffee &amp; pizza</a>
+        </div>
+        <div>
+          <h3>Visit</h3>
+          <a href="/visit">Prahlad Nagar · concept location</a>
+          <p class="foot-meta">Daily, 9:00 AM – 11:00 PM (sample hours)</p>
+          <a href="/visit#connect">Contact &amp; social</a>
+        </div>
+        <div>
+          <h3>Information</h3>
+          <a href="/story">Our story</a>
+          <a href="/rewards">Rewards &amp; gift cards</a>
+          <a href="/privacy">Privacy &amp; demo terms</a>
+        </div>
+      </div>
+
+      <div class="foot-bottom">
+        <span>© 2026 Juniper &amp; Ember</span>
+        <span>Client concept · sample menu and venue details</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <a class="float-chat" href="/visit#connect" aria-label="Contact us">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span>Chat</span>
+  </a>
+</body>
+</html>
