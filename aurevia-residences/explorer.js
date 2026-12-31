@@ -1693,9 +1693,22 @@ function canRender() {
   return true;
 }
 
+function createRenderer(c) {
+  const attempts = [
+    { canvas: c, antialias: true, alpha: false, powerPreference: 'high-performance' },
+    { canvas: c, antialias: false, alpha: false, powerPreference: 'default' },
+    { canvas: c, antialias: false, alpha: true }
+  ];
+  let lastErr;
+  for (const opts of attempts) {
+    try { return new T.WebGLRenderer(opts); } catch (err) { lastErr = err; }
+  }
+  throw lastErr;
+}
+
 try {
-  renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2.0));
+  renderer = createRenderer(canvas);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2.0));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -1703,11 +1716,15 @@ try {
   renderer.outputColorSpace = T.SRGBColorSpace;
 
   scene = new T.Scene();
-  const pmrem = new T.PMREMGenerator(renderer);
-  const envTex = makeSkyTexForTod(0.68);
-  envRT = pmrem.fromEquirectangular(envTex);
-  scene.environment = envRT.texture;
-  envTex.dispose(); pmrem.dispose();
+  try {
+    const pmrem = new T.PMREMGenerator(renderer);
+    const envTex = makeSkyTexForTod(0.68);
+    envRT = pmrem.fromEquirectangular(envTex);
+    scene.environment = envRT.texture;
+    envTex.dispose(); pmrem.dispose();
+  } catch (envErr) {
+    console.warn('PMREM environment fallback:', envErr);
+  }
 
   camera = new T.PerspectiveCamera(38, 1, 0.15, 240);
   hemiLight = new T.HemisphereLight(0xaecae8, 0x5d4c37, 1.15);
@@ -1716,7 +1733,8 @@ try {
   sunLight = new T.DirectionalLight(0xffcf93, 3.1);
   sunLight.position.set(-24, 22, 18);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
+  const maxShadow = (renderer.capabilities?.maxTextureSize || 2048) >= 2048 ? 2048 : 1024;
+  sunLight.shadow.mapSize.set(maxShadow, maxShadow);
   Object.assign(sunLight.shadow.camera, { left: -28, right: 28, top: 34, bottom: -18, near: 1, far: 95 });
   sunLight.shadow.bias = -0.00045;
   scene.add(sunLight);
@@ -1800,8 +1818,10 @@ try {
   }
   render();
 } catch (e) {
+  console.error('3D Explorer init error:', e);
   renderer = null;
-  document.querySelector('#model-error').classList.remove('hidden');
+  const errEl = document.querySelector('#model-error');
+  if (errEl) errEl.classList.remove('hidden');
 }
 
 // Time-of-day live slider
